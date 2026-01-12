@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Manajemen Mahasiswa & Mata Kuliah</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .card-header h2 {
+            color: #333;
+            font-size: 1.8rem;
+        }
+        
+        .icon {
+            font-size: 2rem;
+        }
+        
+        form {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #5568d3;
+        }
+        
+        .items-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            transition: transform 0.2s;
+        }
+        
+        .item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .item-info h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .item-info p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 3px;
+        }
+        
+        .item-stats {
+            background: #667eea;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            display: inline-block;
+        }
+        
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+        
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Sistem Manajemen Mahasiswa & Mata Kuliah</h1>
+        
+        <div class="grid">
+            <!-- Card Mahasiswa -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="icon">👨‍🎓</span>
+                    <h2>Data Mahasiswa</h2>
+                </div>
+                
+                <form action="/mahasiswa" method="POST">
+                    <div class="form-group">
+                        <label>Nama Lengkap</label>
+                        <input type="text" name="nama" required placeholder="Masukkan nama lengkap">
+                    </div>
+                    <div class="form-group">
+                        <label>NIM</label>
+                        <input type="text" name="nim" required placeholder="Masukkan NIM">
+                    </div>
+                    <div class="form-group">
+                        <label>Jurusan</label>
+                        <input type="text" name="jurusan" required placeholder="Masukkan jurusan">
+                    </div>
+                    <button type="submit">➕ Tambah Mahasiswa</button>
+                </form>
+                
+                <div class="items-list">
+                    <% if (mahasiswa.length === 0) { %>
+                        <div class="empty-state">
+                            <p>Belum ada data mahasiswa</p>
+                        </div>
+                    <% } else { %>
+                        <% mahasiswa.forEach(mhs => { %>
+                            <div class="item">
+                                <div class="item-info">
+                                    <h3><%= mhs.nama %></h3>
+                                    <p><strong>NIM:</strong> <%= mhs.nim %></p>
+                                    <p><strong>Jurusan:</strong> <%= mhs.jurusan %></p>
+                                    <span class="item-stats">
+                                        📚 Total SKS: <%= mhs.total_sks %> | 
+                                        📖 Mata Kuliah: <%= mhs.jumlah_mk %>
+                                    </span>
+                                </div>
+                                <form action="/mahasiswa/delete/<%= mhs.id %>" method="POST" style="margin: 0;">
+                                    <button type="submit" class="delete-btn" onclick="return confirm('Yakin ingin menghapus mahasiswa ini?')">🗑️ Hapus</button>
+                                </form>
+                            </div>
+                        <% }) %>
+                    <% } %>
+                </div>
+            </div>
+            
+            <!-- Card Mata Kuliah -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="icon">📚</span>
+                    <h2>Data Mata Kuliah</h2>
+                </div>
+                
+                <form action="/matakuliah" method="POST">
+                    <div class="form-group">
+                        <label>Kode Mata Kuliah</label>
+                        <input type="text" name="kode_mk" required placeholder="Contoh: TIF101">
+                    </div>
+                    <div class="form-group">
+                        <label>Nama Mata Kuliah</label>
+                        <input type="text" name="nama_mk" required placeholder="Masukkan nama mata kuliah">
+                    </div>
+                    <div class="form-group">
+                        <label>SKS</label>
+                        <input type="number" name="sks" required min="1" max="6" placeholder="Jumlah SKS">
+                    </div>
+                    <div class="form-group">
+                        <label>Mahasiswa</label>
+                        <select name="mahasiswa_id" required>
+                            <option value="">Pilih Mahasiswa</option>
+                            <% mahasiswa.forEach(mhs => { %>
+                                <option value="<%= mhs.id %>"><%= mhs.nama %> (<%= mhs.nim %>)</option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <button type="submit">➕ Tambah Mata Kuliah</button>
+                </form>
+                
+                <div class="items-list">
+                    <% if (mataKuliah.length === 0) { %>
+                        <div class="empty-state">
+                            <p>Belum ada data mata kuliah</p>
+                        </div>
+                    <% } else { %>
+                        <% mataKuliah.forEach(mk => { %>
+                            <div class="item">
+                                <div class="item-info">
+                                    <h3><%= mk.nama_mk %></h3>
+                                    <p><strong>Kode:</strong> <%= mk.kode_mk %></p>
+                                    <p><strong>SKS:</strong> <%= mk.sks %></p>
+                                    <p><strong>Mahasiswa:</strong> <%= mk.nama_mahasiswa %></p>
+                                </div>
+                                <form action="/matakuliah/delete/<%= mk.id %>" method="POST" style="margin: 0;">
+                                    <button type="submit" class="delete-btn" onclick="return confirm('Yakin ingin menghapus mata kuliah ini?')">🗑️ Hapus</button>
+                                </form>
+                            </div>
+                        <% }) %>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
